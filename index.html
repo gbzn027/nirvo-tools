@@ -71,6 +71,23 @@ input[type=file]::file-selector-button:active,input[type=file]::-webkit-file-upl
 .note{color:#98a1ae;font-size:13.5px;margin-right:16px}
 .out{margin-top:14px;font-size:14.5px;word-break:break-word;color:#dbe1e9}
 .out a{color:#fff;font-weight:700}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn:disabled::after{display:none}
+.filelist{display:grid;gap:10px;margin:0 0 16px}
+.filelist:empty{display:none}
+.fileitem{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.035);border:1px solid #2c313a;border-radius:16px;padding:12px 14px;animation:pop .3s both}
+.fileitem.bad{border-color:#7a3b3b}
+.thumb{width:52px;height:64px;flex:0 0 52px;border-radius:10px;background:#1b1f26;border:1px solid #343b47;display:grid;place-items:center;color:#dbe1e9;font-size:11px;font-weight:800;letter-spacing:.08em;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.filemeta{min-width:0;flex:1}
+.filemeta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.filemeta span{color:#98a1ae;font-size:13px}
+.filemeta .err{color:#ff9c9c}
+.remove{background:transparent;border:1px solid #343b47;color:#dbe1e9;border-radius:10px;padding:8px 11px;font-size:13px}
+.remove:hover{border-color:#556070;background:rgba(255,255,255,.04)}
+.status{margin:12px 0 0;color:#aeb6c2;font-size:14px;line-height:1.5}
+.status.ok{color:#9fe8c3}.status.error{color:#ff9c9c}
+.dl{display:inline-block;margin-top:10px;background:#eef2f7;color:#101318!important;text-decoration:none;border-radius:13px;padding:13px 22px;font-weight:800}
 img.preview{max-width:260px;width:100%;border-radius:14px;margin-top:14px;background:#fff;display:block}
 [hidden]{display:none!important}
 .qrbox{max-width:280px;margin:18px auto 0}
@@ -196,10 +213,15 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6b7686;box-sh
   </div>
 
   <div class="pane" id="pane-pdf">
-    <div class="drop"><b>Fotos para PDF</b><span>Selecione as imagens</span><input type="file" id="pdfImgs" accept="image/*" multiple></div>
-    <button class="btn" onclick="imgsPdf()">Gerar PDF</button>
-    <div class="drop" style="margin-top:22px"><b>Juntar PDFs</b><span>Selecione os arquivos</span><input type="file" id="pdfs" accept="application/pdf" multiple></div>
-    <button class="btn" onclick="mergePdf()">Juntar PDFs</button><div class="out" id="pdfOut"></div>
+    <div class="drop"><b>Fotos para PDF</b><span>Selecione as imagens — elas aparecem abaixo</span><input type="file" id="pdfImgs" accept="image/*" multiple></div>
+    <div class="filelist" id="pdfImgsList" aria-live="polite"></div>
+    <button class="btn" id="imgsPdfBtn" onclick="imgsPdf()" disabled>Gerar PDF</button>
+    <div class="status" id="imgsPdfStatus">Nenhuma foto selecionada ainda.</div>
+    <div class="drop" style="margin-top:22px"><b>Juntar PDFs</b><span>Selecione 2 ou mais arquivos — eles aparecem abaixo, na ordem</span><input type="file" id="pdfs" accept="application/pdf,.pdf" multiple></div>
+    <div class="filelist" id="pdfsList" aria-live="polite"></div>
+    <button class="btn" id="mergePdfBtn" onclick="mergePdf()" disabled>Juntar PDFs</button>
+    <div class="status" id="pdfStatus">Nenhum PDF selecionado ainda.</div>
+    <div class="out" id="pdfOut"></div>
   </div>
 
   <div class="pane" id="pane-senha">
@@ -276,8 +298,78 @@ function img(){const f=$('imgIn').files[0];if(!f)return;const i=new Image();i.on
 function calc(){const v=+$('cVal').value,p=+$('cPct').value||0,n=+$('cParc').value||1;$('cOut').innerHTML='Com desconto: <b>'+BRL(v*(1-p/100))+'</b><br>Parcelas: '+n+'× '+BRL(v/n)}
 function med(){const v=+$('mVal').value,t=$('mType').value;const r={'km-mi':v*.621371,'kg-lb':v*2.20462,'c-f':v*9/5+32,'l-gal':v*.264172,'m2-ft2':v*10.7639}[t];$('mOut').textContent=r.toLocaleString('pt-BR',{maximumFractionDigits:4})}
 function txt(){const s=$('tIn').value;$('tOut').textContent=s.length+' caracteres · '+(s.trim()?s.trim().split(/\s+/).length:0)+' palavras · '+s.split('\n').length+' linhas'}
-async function imgsPdf(){const {jsPDF}=window.jspdf;const d=new jsPDF();let first=true;for(const f of $('pdfImgs').files){const u=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});if(!first)d.addPage();first=false;d.addImage(u,'JPEG',10,10,190,0)}d.save('nirvo-tools.pdf')}
-async function mergePdf(){const out=await PDFLib.PDFDocument.create();for(const f of $('pdfs').files){const d=await PDFLib.PDFDocument.load(await f.arrayBuffer());(await out.copyPages(d,d.getPageIndices())).forEach(pg=>out.addPage(pg))}const b=new Blob([await out.save()],{type:'application/pdf'});$('pdfOut').innerHTML='<a href="'+URL.createObjectURL(b)+'" download="junto.pdf">Baixar PDF junto</a>'}
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtSize=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1).replace('.',',')+' KB':(b/1048576).toFixed(2).replace('.',',')+' MB';
+let thumbUrls=[];
+function setFiles(input,files){try{const dt=new DataTransfer();files.forEach(f=>dt.items.add(f));input.files=dt.files}catch(e){}}
+function removeFile(inputId,idx){const input=$(inputId);setFiles(input,[...input.files].filter((_,i)=>i!==idx));input.dispatchEvent(new Event('change'))}
+async function renderPdfImgs(){
+  thumbUrls.forEach(u=>URL.revokeObjectURL(u));thumbUrls=[];
+  const files=[...$('pdfImgs').files],list=$('pdfImgsList');
+  list.innerHTML=files.map((f,i)=>{const u=URL.createObjectURL(f);thumbUrls.push(u);
+    return '<div class="fileitem"><div class="thumb"><img src="'+u+'" alt=""></div><div class="filemeta"><b>'+esc(f.name)+'</b><span>'+fmtSize(f.size)+' · foto '+(i+1)+' de '+files.length+'</span></div><button class="remove" onclick="removeFile(\'pdfImgs\','+i+')" aria-label="Remover">✕</button></div>'}).join('');
+  $('imgsPdfBtn').disabled=!files.length;
+  $('imgsPdfBtn').textContent=files.length?'Gerar PDF com '+files.length+(files.length===1?' foto':' fotos'):'Gerar PDF';
+  const st=$('imgsPdfStatus');st.className='status'+(files.length?' ok':'');
+  st.textContent=files.length?files.length+(files.length===1?' foto selecionada.':' fotos selecionadas.')+' Toque em Gerar PDF.':'Nenhuma foto selecionada ainda.';
+}
+let pdfInfo=[];
+async function renderPdfs(){
+  const files=[...$('pdfs').files],list=$('pdfsList'),st=$('pdfStatus');
+  $('pdfOut').innerHTML='';pdfInfo=files.map(()=>null);
+  if(!files.length){list.innerHTML='';$('mergePdfBtn').disabled=true;$('mergePdfBtn').textContent='Juntar PDFs';st.className='status';st.textContent='Nenhum PDF selecionado ainda.';return}
+  list.innerHTML=files.map((f,i)=>'<div class="fileitem" id="pdfItem'+i+'"><div class="thumb">PDF</div><div class="filemeta"><b>'+esc(f.name)+'</b><span>'+fmtSize(f.size)+' · arquivo '+(i+1)+' de '+files.length+' · conferindo…</span></div><button class="remove" onclick="removeFile(\'pdfs\','+i+')" aria-label="Remover">✕</button></div>').join('');
+  st.className='status';st.textContent=files.length+(files.length===1?' PDF selecionado.':' PDFs selecionados.');
+  let pages=0,bad=0;
+  for(let i=0;i<files.length;i++){
+    try{const d=await PDFLib.PDFDocument.load(await files[i].arrayBuffer(),{ignoreEncryption:true});
+      const n=d.getPageCount();pdfInfo[i]={pages:n};pages+=n;
+      const el=$('pdfItem'+i);if(el)el.querySelector('.filemeta span').textContent=fmtSize(files[i].size)+' · '+n+(n===1?' página':' páginas')+' · arquivo '+(i+1)+' de '+files.length;
+    }catch(e){bad++;pdfInfo[i]={error:true};const el=$('pdfItem'+i);
+      if(el){el.classList.add('bad');el.querySelector('.filemeta span').innerHTML=fmtSize(files[i].size)+' · <span class="err">não consegui ler este PDF — remova ou troque o arquivo</span>'}}
+  }
+  const ok=files.length>=2&&!bad;
+  $('mergePdfBtn').disabled=!ok;
+  $('mergePdfBtn').textContent=files.length>=2?'Juntar '+files.length+' PDFs ('+pages+' páginas)':'Juntar PDFs';
+  st.className='status '+(bad?'error':ok?'ok':'');
+  st.textContent=bad?'Um arquivo não pôde ser lido. Remova ele para continuar.':files.length===1?'Falta 1 PDF: selecione pelo menos 2 para juntar.':files.length+' PDFs prontos · '+pages+' páginas no total. Toque em Juntar PDFs.';
+}
+$('pdfImgs').addEventListener('change',renderPdfImgs);
+$('pdfs').addEventListener('change',renderPdfs);
+async function imgsPdf(){
+  const files=[...$('pdfImgs').files],st=$('imgsPdfStatus');if(!files.length)return;
+  $('imgsPdfBtn').disabled=true;st.className='status';st.textContent='Gerando PDF…';
+  try{
+    const {jsPDF}=window.jspdf;const d=new jsPDF();
+    for(let i=0;i<files.length;i++){
+      const f=files[i],u=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(f)});
+      const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u});
+      if(i)d.addPage();
+      const pw=d.internal.pageSize.getWidth(),ph=d.internal.pageSize.getHeight(),s=Math.min((pw-20)/img.width,(ph-20)/img.height);
+      const fmt=/png/i.test(f.type)?'PNG':/webp/i.test(f.type)?'WEBP':'JPEG';
+      d.addImage(u,fmt,(pw-img.width*s)/2,(ph-img.height*s)/2,img.width*s,img.height*s);
+    }
+    d.save('nirvo-tools.pdf');
+    st.className='status ok';st.textContent='Pronto! PDF com '+files.length+(files.length===1?' foto':' fotos')+' baixado.';
+  }catch(e){st.className='status error';st.textContent='Não consegui gerar o PDF com essas fotos. Tente outras imagens.'}
+  $('imgsPdfBtn').disabled=false;
+}
+async function mergePdf(){
+  const files=[...$('pdfs').files],st=$('pdfStatus'),out=$('pdfOut');
+  if(files.length<2){st.className='status error';st.textContent='Selecione pelo menos 2 PDFs para juntar.';return}
+  $('mergePdfBtn').disabled=true;out.innerHTML='';st.className='status';st.textContent='Juntando '+files.length+' PDFs…';
+  try{
+    const doc=await PDFLib.PDFDocument.create();let pages=0;
+    for(const f of files){
+      const d=await PDFLib.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true});
+      (await doc.copyPages(d,d.getPageIndices())).forEach(pg=>doc.addPage(pg));pages+=d.getPageCount();
+    }
+    const blob=new Blob([await doc.save()],{type:'application/pdf'});
+    out.innerHTML='<a class="dl" href="'+URL.createObjectURL(blob)+'" download="nirvo-tools-junto.pdf">⬇ Baixar PDF junto</a>';
+    st.className='status ok';st.textContent='Pronto! '+files.length+' PDFs juntados · '+pages+' páginas · '+fmtSize(blob.size)+'.';
+  }catch(e){st.className='status error';st.textContent='Não consegui juntar. Confira se os arquivos são PDFs válidos e tente de novo.'}
+  $('mergePdfBtn').disabled=false;
+}
 function genPw(){const n=+$('pwLen').value,chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*';let p='';const a=new Uint32Array(n);crypto.getRandomValues(a);a.forEach(v=>p+=chars[v%chars.length]);$('pwOut').textContent=p}
 function pixQr(){makeQr('pixIn','pixCv','pixBox','pixDl')}
 function age(){const b=new Date($('birth').value+'T12:00');if(isNaN(b))return;const now=new Date(),days=Math.floor((now-b)/864e5);let y=now.getFullYear()-b.getFullYear();if(now<new Date(now.getFullYear(),b.getMonth(),b.getDate()))y--;$('ageOut').textContent=y+' anos · '+days.toLocaleString('pt-BR')+' dias'}
