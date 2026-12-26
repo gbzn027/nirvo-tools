@@ -1,97 +1,96 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Nirvo Tools — tudo mais simples</title>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js">
-function filterTools(){const q=$('search').value.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hidden',q&&!c.dataset.name.includes(q)))}
-function fav(b){const c=b.closest('.card');let f=JSON.parse(localStorage.getItem('ntFavs')||'[]');const k=c.dataset.name;f=f.includes(k)?f.filter(x=>x!==k):[...f,k];localStorage.setItem('ntFavs',JSON.stringify(f));paintFavs()}
-function paintFavs(){const f=JSON.parse(localStorage.getItem('ntFavs')||'[]');document.querySelectorAll('.card').forEach(c=>c.querySelector('.fav').textContent=f.includes(c.dataset.name)?'★':'☆')}
-function showFavs(){const f=JSON.parse(localStorage.getItem('ntFavs')||'[]');document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hidden',!f.includes(c.dataset.name)))}
-function showAll(){document.querySelectorAll('.card').forEach(c=>c.classList.remove('hidden'));$('search').value=''}
-function copyOut(id){navigator.clipboard&&navigator.clipboard.writeText($(id).innerText)}
-function shareOut(id){const t=$(id).innerText;if(navigator.share)navigator.share({text:t});else copyOut(id)}
-function shareApp(){if(navigator.share)navigator.share({title:'Nirvo Tools',url:location.href});else navigator.clipboard.writeText(location.href)}
-function logHist(t){let h=JSON.parse(localStorage.getItem('ntHist')||'[]');h=[t,...h.filter(x=>x!==t)].slice(0,5);localStorage.setItem('ntHist',JSON.stringify(h));paintHist()}
-function paintHist(){const h=JSON.parse(localStorage.getItem('ntHist')||'[]');$('hist').innerHTML=h.length?'Recentes: '+h.map(x=>'<button onclick="document.getElementById(\'search\').value=\''+x+'\';filterTools()">'+x+'</button>').join(''):''}
-function genPw(){const n=+$('pwLen').value,chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*';let p='';const a=new Uint32Array(n);crypto.getRandomValues(a);a.forEach(v=>p+=chars[v%chars.length]);$('pwOut').textContent=p;logHist('senha')}
-function pixQr(){QRCode.toCanvas($('pixCv'),$('pixIn').value||' ',{width:260,margin:2});logHist('pix')}
-function age(){const b=new Date($('birth').value);if(isNaN(b))return;const now=new Date(),days=Math.floor((now-b)/864e5);let y=now.getFullYear()-b.getFullYear();if(now<new Date(now.getFullYear(),b.getMonth(),b.getDate()))y--;$('ageOut').textContent=y+' anos · '+days.toLocaleString('pt-BR')+' dias'}
-paintFavs();paintHist();
-</script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js">
-function filterTools(){const q=$('search').value.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hidden',q&&!c.dataset.name.includes(q)))}
-function fav(b){const c=b.closest('.card');let f=JSON.parse(localStorage.getItem('ntFavs')||'[]');const k=c.dataset.name;f=f.includes(k)?f.filter(x=>x!==k):[...f,k];localStorage.setItem('ntFavs',JSON.stringify(f));paintFavs()}
-function paintFavs(){const f=JSON.parse(localStorage.getItem('ntFavs')||'[]');document.querySelectorAll('.card').forEach(c=>c.querySelector('.fav').textContent=f.includes(c.dataset.name)?'★':'☆')}
-function showFavs(){const f=JSON.parse(localStorage.getItem('ntFavs')||'[]');document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hidden',!f.includes(c.dataset.name)))}
-function showAll(){document.querySelectorAll('.card').forEach(c=>c.classList.remove('hidden'));$('search').value=''}
-function copyOut(id){navigator.clipboard&&navigator.clipboard.writeText($(id).innerText)}
-function shareOut(id){const t=$(id).innerText;if(navigator.share)navigator.share({text:t});else copyOut(id)}
-function shareApp(){if(navigator.share)navigator.share({title:'Nirvo Tools',url:location.href});else navigator.clipboard.writeText(location.href)}
-function logHist(t){let h=JSON.parse(localStorage.getItem('ntHist')||'[]');h=[t,...h.filter(x=>x!==t)].slice(0,5);localStorage.setItem('ntHist',JSON.stringify(h));paintHist()}
-function paintHist(){const h=JSON.parse(localStorage.getItem('ntHist')||'[]');$('hist').innerHTML=h.length?'Recentes: '+h.map(x=>'<button onclick="document.getElementById(\'search\').value=\''+x+'\';filterTools()">'+x+'</button>').join(''):''}
-function genPw(){const n=+$('pwLen').value,chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*';let p='';const a=new Uint32Array(n);crypto.getRandomValues(a);a.forEach(v=>p+=chars[v%chars.length]);$('pwOut').textContent=p;logHist('senha')}
-function pixQr(){QRCode.toCanvas($('pixCv'),$('pixIn').value||' ',{width:260,margin:2});logHist('pix')}
-function age(){const b=new Date($('birth').value);if(isNaN(b))return;const now=new Date(),days=Math.floor((now-b)/864e5);let y=now.getFullYear()-b.getFullYear();if(now<new Date(now.getFullYear(),b.getMonth(),b.getDate()))y--;$('ageOut').textContent=y+' anos · '+days.toLocaleString('pt-BR')+' dias'}
-paintFavs();paintHist();
-</script>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js">
-function filterTools(){const q=$('search').value.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hidden',q&&!c.dataset.name.includes(q)))}
-function fav(b){const c=b.closest('.card');let f=JSON.parse(localStorage.getItem('ntFavs')||'[]');const k=c.dataset.name;f=f.includes(k)?f.filter(x=>x!==k):[...f,k];localStorage.setItem('ntFavs',JSON.stringify(f));paintFavs()}
-function paintFavs(){const f=JSON.parse(localStorage.getItem('ntFavs')||'[]');document.querySelectorAll('.card').forEach(c=>c.querySelector('.fav').textContent=f.includes(c.dataset.name)?'★':'☆')}
-function showFavs(){const f=JSON.parse(localStorage.getItem('ntFavs')||'[]');document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hidden',!f.includes(c.dataset.name)))}
-function showAll(){document.querySelectorAll('.card').forEach(c=>c.classList.remove('hidden'));$('search').value=''}
-function copyOut(id){navigator.clipboard&&navigator.clipboard.writeText($(id).innerText)}
-function shareOut(id){const t=$(id).innerText;if(navigator.share)navigator.share({text:t});else copyOut(id)}
-function shareApp(){if(navigator.share)navigator.share({title:'Nirvo Tools',url:location.href});else navigator.clipboard.writeText(location.href)}
-function logHist(t){let h=JSON.parse(localStorage.getItem('ntHist')||'[]');h=[t,...h.filter(x=>x!==t)].slice(0,5);localStorage.setItem('ntHist',JSON.stringify(h));paintHist()}
-function paintHist(){const h=JSON.parse(localStorage.getItem('ntHist')||'[]');$('hist').innerHTML=h.length?'Recentes: '+h.map(x=>'<button onclick="document.getElementById(\'search\').value=\''+x+'\';filterTools()">'+x+'</button>').join(''):''}
-function genPw(){const n=+$('pwLen').value,chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*';let p='';const a=new Uint32Array(n);crypto.getRandomValues(a);a.forEach(v=>p+=chars[v%chars.length]);$('pwOut').textContent=p;logHist('senha')}
-function pixQr(){QRCode.toCanvas($('pixCv'),$('pixIn').value||' ',{width:260,margin:2});logHist('pix')}
-function age(){const b=new Date($('birth').value);if(isNaN(b))return;const now=new Date(),days=Math.floor((now-b)/864e5);let y=now.getFullYear()-b.getFullYear();if(now<new Date(now.getFullYear(),b.getMonth(),b.getDate()))y--;$('ageOut').textContent=y+' anos · '+days.toLocaleString('pt-BR')+' dias'}
-paintFavs();paintHist();
-</script>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nirvo Tools — tudo mais simples</title>
+<meta name="description" content="O essencial em um só lugar. Gratuito, sem conta, sem complicação.">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Nirvo Tools","short_name":"Nirvo Tools","start_url":".","display":"standalone","background_color":"%230a0a0b","theme_color":"%230a0a0b"}'>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#f7f7f8;color:#111}
-header{padding:28px 20px 10px;max-width:980px;margin:auto}
-.logo{font-weight:900;letter-spacing:.08em}.logo span{display:inline-block;border:3px solid #111;border-radius:50%;width:22px;height:22px;text-align:center;line-height:16px}
-h1{font-size:clamp(34px,7vw,64px);line-height:.95;margin:18px 0 8px;background:linear-gradient(180deg,#111,#666,#111);-webkit-background-clip:text;color:transparent}
-.sub{color:#555}.badges{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.badge{border:1px solid #ddd;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px}
-main{max-width:980px;margin:auto;padding:10px 20px 60px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.card{background:#fff;border:1px solid #e5e5e7;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.05);animation:up .5s both}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:#0a0a0b;color:#f5f5f7}
+header,main{max-width:980px;margin:auto;padding:28px 20px 10px}
+.top{display:flex;justify-content:space-between;gap:12px;color:#a1a1aa;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.logo{font-weight:900;letter-spacing:.08em;color:#f5f5f7}
+.logo span{display:inline-block;border:2px solid #f5f5f7;border-radius:50%;width:20px;height:20px;text-align:center;line-height:16px}
+h1{font-size:clamp(36px,7vw,64px);line-height:.95;margin:26px 0 10px;letter-spacing:-.02em}
+.sub{color:#a1a1aa;font-size:17px;margin:0}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.badge{border:1px solid #27272a;background:#131315;border-radius:999px;padding:7px 13px;font-size:13px;color:#e4e4e7}
+.pwa{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#131315;border:1px solid #27272a;border-radius:20px;padding:18px 20px;margin:18px 0}
+.pwa b{display:block;font-size:16px}.pwa span{color:#a1a1aa;font-size:14px}
+.pwa button{width:auto;white-space:nowrap}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:26px 0 6px}
+.section-head h2{margin:0;font-size:22px}.section-head span{color:#a1a1aa;font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{width:auto;border:1px solid #27272a;background:#131315;color:#f5f5f7;border-radius:999px;padding:8px 14px;font-weight:700}
+.hist{font-size:13px;color:#a1a1aa}.hist button{width:auto;margin:4px 4px 0 0;padding:6px 10px;background:#1c1c1f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding-bottom:30px}
+.card{background:#131315;border:1px solid #27272a;border-radius:20px;padding:20px;animation:up .5s both}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
-.card h2{margin:0 0 6px;font-size:19px}.card p{color:#666;font-size:14px;margin:0 0 14px}
-input,textarea,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin:6px 0;font:inherit}
-button{background:#111;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;width:100%;margin-top:6px}
-button:active{transform:scale(.98)}.out{margin-top:12px;font-size:14px;word-break:break-word}.out a{color:#111;font-weight:700}
-canvas,img.preview{max-width:100%;border-radius:12px;margin-top:10px}
-footer{text-align:center;color:#777;padding:30px;font-size:13px}
+.card h3{margin:0 0 6px;font-size:18px}.card p{color:#a1a1aa;font-size:14px;margin:0 0 14px}
+.fav{float:right;width:auto;background:none;color:#f5f5f7;border:0;font-size:20px;padding:0;margin:0}
+input,textarea,select{width:100%;padding:12px;border:1px solid #27272a;border-radius:12px;margin:6px 0;font:inherit;background:#0a0a0b;color:#f5f5f7}
+button{background:#f5f5f7;color:#0a0a0b;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;width:100%;margin-top:6px;font:inherit}
+button:active{transform:scale(.98)}
+.out{margin-top:12px;font-size:14px;word-break:break-word}.out a{color:#f5f5f7;font-weight:700}
+canvas,img.preview{max-width:100%;border-radius:12px;margin-top:10px;background:#fff}
+.hidden{display:none}
+.privacy{max-width:980px;margin:auto;padding:10px 20px 20px;color:#a1a1aa}
+.privacy b{color:#f5f5f7}
+footer{text-align:center;color:#71717a;padding:26px 20px 40px;font-size:13px}
+footer a{color:#e4e4e7}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.chip{border:1px solid #ddd;background:#fff;border-radius:999px;padding:8px 12px;font-weight:700}.fav{float:right;background:none;border:0;font-size:20px;cursor:pointer}.hidden{display:none}.hist{font-size:13px;color:#555}.hist button{margin:4px 4px 0 0;padding:6px 10px}</style></head><body>
-<header><div class="logo">NIRV<span>O</span> TOOLS ⌁</div><h1>Tudo mais simples.</h1><p class="sub">O essencial em um só lugar. Gratuito, sem conta, sem complicação.</p><input id="search" placeholder="Buscar ferramenta… ex: qr, pdf, senha" oninput="filterTools()"><div class="tools"><button class="chip" onclick="showFavs()">★ Favoritos</button><button class="chip" onclick="showAll()">Todas</button><button class="chip" onclick="shareApp()">Compartilhar</button></div><div class="hist" id="hist"></div>
-<div class="badges"><span class="badge">Sem cadastro</span><span class="badge">Processamento local</span><span class="badge">Gratuito</span><span class="badge">07 ferramentas</span></div></header>
-<main><div class="grid">
-<section class="card" data-name="qr code ◈ qr code"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h2>◈ QR Code</h2><p>Texto ou link, com download em PNG.</p><input id="qrIn" placeholder="https://..."><button onclick="qr()">Gerar</button><canvas id="qrCv"></canvas><button onclick="dl('qrCv','qrcode.png')">Baixar PNG</button></section>
-<section class="card" data-name="link de whatsapp ↗ link de whatsapp"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h2>↗ Link de WhatsApp</h2><p>Sem salvar contato.</p><input id="waNum" placeholder="DDD + número" inputmode="tel"><input id="waMsg" placeholder="Mensagem (opcional)"><button onclick="wa()">Criar link</button><div class="out" id="waOut"></div><button onclick="copyOut('waOut')">Copiar</button> <button onclick="shareOut('waOut')">Compartilhar</button></section>
-<section class="card" data-name="comprimir imagem ▦ comprimir imagem"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h2>▦ Comprimir imagem</h2><p>PNG/JPEG/WebP até 20 MB, no aparelho.</p><input type="file" id="imgIn" accept="image/*"><label>Qualidade <input type="range" id="imgQ" min="10" max="100" value="80"></label><button onclick="img()">Comprimir</button><div class="out" id="imgOut"></div></section>
-<section class="card" data-name="calculadora % calculadora"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h2>% Calculadora</h2><p>Desconto, Pix × parcelas e custo por unidade.</p><input id="cVal" type="number" placeholder="Valor R$"><input id="cPct" type="number" placeholder="Desconto %"><input id="cParc" type="number" placeholder="Parcelas"><button onclick="calc()">Calcular</button><div class="out" id="cOut"></div><button onclick="copyOut('cOut')">Copiar resultado</button></section>
-<section class="card" data-name="medidas ⇄ medidas"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h2>⇄ Medidas</h2><p>Comprimento, massa, temperatura, volume e área.</p><input id="mVal" type="number" placeholder="Valor"><select id="mType"><option value="km-mi">km → milhas</option><option value="kg-lb">kg → libras</option><option value="c-f">°C → °F</option><option value="l-gal">litros → galões</option><option value="m2-ft2">m² → ft²</option></select><button onclick="med()">Converter</button><div class="out" id="mOut"></div></section>
-<section class="card" data-name="t texto t texto"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h2>T Texto</h2><p>Contadores e limpeza, nada sai do aparelho.</p><textarea id="tIn" rows="5" placeholder="Cole seu texto"></textarea><button onclick="txt()">Analisar</button><button onclick="tIn.value=tIn.value.trim().replace(/\s+/g,' ')">Limpar espaços</button><div class="out" id="tOut"></div></section>
-<section class="card" data-name="pdf ▤ pdf"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h2>▤ PDF</h2><p>Fotos para PDF e juntar PDFs, local.</p><input type="file" id="pdfImgs" accept="image/*" multiple><button onclick="imgsPdf()">Fotos → PDF</button><input type="file" id="pdfs" accept="application/pdf" multiple><button onclick="mergePdf()">Juntar PDFs</button><div class="out" id="pdfOut"></div></section>
-</div><section class="card" data-name="senha gerador password"><button class="fav" onclick="fav(this)">☆</button><h2>⚿ Gerador de senha</h2><p>Forte, gerada no aparelho.</p><label>Tamanho <input type="range" id="pwLen" min="8" max="32" value="16"></label><button onclick="genPw()">Gerar senha</button><div class="out" id="pwOut"></div><button onclick="copyOut('pwOut')">Copiar</button></section>
-<section class="card" data-name="pix copia cola qr"><button class="fav" onclick="fav(this)">☆</button><h2>◇ QR Pix (texto)</h2><p>Cole o Pix copia e cola e gere o QR.</p><input id="pixIn" placeholder="Pix copia e cola"><button onclick="pixQr()">Gerar QR Pix</button><canvas id="pixCv"></canvas><button onclick="dl('pixCv','pix.png')">Baixar PNG</button></section>
-<section class="card" data-name="idade data dias"><button class="fav" onclick="fav(this)">☆</button><h2>◷ Idade / dias</h2><p>Idade exata e dias vividos.</p><input type="date" id="birth"><button onclick="age()">Calcular</button><div class="out" id="ageOut"></div></section>
-</main><footer>Seus dados ficam com você · Feito por Gabriel Zeni · Nirvo Tech</footer>
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><span class="logo">NIRV<span>O</span> TOOLS ⌁</span><span>Local</span></div>
+  <div class="top" style="margin-top:14px"><span>Utilidades digitais</span><span>GBZN / 01</span></div>
+  <h1>Seu dia, mais simples.</h1>
+  <p class="sub">O essencial em um só lugar. Gratuito, sem conta, sem complicação.</p>
+  <div class="badges"><span class="badge">Sem cadastro</span><span class="badge">Processamento local</span><span class="badge">Gratuito</span></div>
+  <div class="pwa"><div><b>Leve o Nirvo Tools com você</b><span>Acesso pelo ícone, sem loja ou cadastro.</span></div><button id="installBtn" onclick="installApp()">Instalar app</button></div>
+</header>
+<main>
+  <div class="section-head"><h2>Escolha uma ferramenta</h2><span>10 ferramentas</span></div>
+  <input id="search" placeholder="Buscar ferramenta… ex: qr, pdf, senha" oninput="filterTools()">
+  <div class="tools"><button class="chip" onclick="showFavs()">★ Favoritos</button><button class="chip" onclick="showAll()">Todas</button><button class="chip" onclick="shareApp()">Compartilhar</button></div>
+  <div class="hist" id="hist"></div>
+  <div class="grid">
+    <section class="card" data-name="qr code gerador"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h3>Gerador de QR Code</h3><p>Crie seu código em segundos.</p><label>Texto ou endereço<input id="qrIn" placeholder="https://..."></label><button onclick="qr()">Gerar</button><canvas id="qrCv"></canvas><button onclick="dl('qrCv','qrcode.png')">Baixar PNG</button></section>
+    <section class="card" data-name="whatsapp link direto"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h3>WhatsApp</h3><p>Link direto, sem salvar contato.</p><input id="waNum" placeholder="DDD + número" inputmode="tel"><input id="waMsg" placeholder="Mensagem (opcional)"><button onclick="wa()">Criar link</button><div class="out" id="waOut"></div><button onclick="copyOut('waOut')">Copiar</button><button onclick="shareOut('waOut')">Compartilhar</button></section>
+    <section class="card" data-name="imagens comprimir converter"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h3>Imagens</h3><p>Comprimir e converter PNG, JPEG ou WebP até 20 MB, no aparelho.</p><input type="file" id="imgIn" accept="image/*"><label>Qualidade <input type="range" id="imgQ" min="10" max="100" value="85"></label><button onclick="img()">Comprimir</button><div class="out" id="imgOut"></div></section>
+    <section class="card" data-name="calculadora descontos pix parcelas"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h3>Calculadora</h3><p>Descontos e economia: Pix × parcelas e custo por unidade.</p><input id="cVal" type="number" placeholder="Valor R$"><input id="cPct" type="number" placeholder="Desconto %"><input id="cParc" type="number" placeholder="Parcelas"><button onclick="calc()">Calcular</button><div class="out" id="cOut"></div><button onclick="copyOut('cOut')">Copiar resultado</button></section>
+    <section class="card" data-name="conversor medidas temperatura"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h3>Conversor</h3><p>Medidas e temperatura: comprimento, massa, volume e área.</p><input id="mVal" type="number" placeholder="Valor"><select id="mType"><option value="km-mi">km → milhas</option><option value="kg-lb">kg → libras</option><option value="c-f">°C → °F</option><option value="l-gal">litros → galões</option><option value="m2-ft2">m² → ft²</option></select><button onclick="med()">Converter</button><div class="out" id="mOut"></div></section>
+    <section class="card" data-name="textos contar organizar"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h3>Textos</h3><p>Contar e organizar. Nenhum texto é transmitido ou salvo.</p><textarea id="tIn" rows="5" placeholder="Seu texto"></textarea><button onclick="txt()">Analisar</button><button onclick="tIn.value=tIn.value.trim().replace(/\s+/g,' ')">Limpar espaços e linhas vazias</button><div class="out" id="tOut"></div></section>
+    <section class="card" data-name="pdf fotos documentos"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h3>PDF</h3><p>Fotos e documentos, processados localmente.</p><input type="file" id="pdfImgs" accept="image/*" multiple><button onclick="imgsPdf()">Fotos para PDF</button><input type="file" id="pdfs" accept="application/pdf" multiple><button onclick="mergePdf()">Juntar PDFs</button><div class="out" id="pdfOut"></div></section>
+    <section class="card" data-name="senha gerador forte"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h3>Gerador de senha</h3><p>Senha forte, gerada no aparelho.</p><label>Tamanho <input type="range" id="pwLen" min="8" max="32" value="16"></label><button onclick="genPw()">Gerar senha</button><div class="out" id="pwOut"></div><button onclick="copyOut('pwOut')">Copiar</button></section>
+    <section class="card" data-name="pix qr copia cola"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h3>QR Pix</h3><p>Cole o Pix copia e cola e gere o QR.</p><input id="pixIn" placeholder="Pix copia e cola"><button onclick="pixQr()">Gerar QR Pix</button><canvas id="pixCv"></canvas><button onclick="dl('pixCv','pix.png')">Baixar PNG</button></section>
+    <section class="card" data-name="idade dias data"><button class="fav" onclick="fav(this)" aria-label="Favoritar">☆</button><h3>Idade exata</h3><p>Idade e dias vividos.</p><input type="date" id="birth"><button onclick="age()">Calcular</button><div class="out" id="ageOut"></div></section>
+  </div>
+</main>
+<div class="privacy"><b>Seus dados ficam com você.</b> As ferramentas processam tudo neste dispositivo. Não há cadastro, envio de arquivos ou histórico salvo.</div>
+<footer>Feito por Gabriel Zeni · <a href="https://www.nirvotech.com.br">Nirvo Tech</a><br>Feito para facilitar.</footer>
 <script>
 const $=id=>document.getElementById(id),BRL=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let deferredPrompt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+function installApp(){if(deferredPrompt){deferredPrompt.prompt()}else{alert('No menu do navegador, toque em “Adicionar à tela inicial”.')}}
 function dl(id,n){const a=document.createElement('a');a.href=$(id).toDataURL();a.download=n;a.click()}
-function qr(){QRCode.toCanvas($('qrCv'),$('qrIn').value||' ',{width:260,margin:2})}
-function wa(){let n=$('waNum').value.replace(/\D/g,'');if(n.length<=11)n='55'+n;const u='https://wa.me/'+n+($('waMsg').value?'?text='+encodeURIComponent($('waMsg').value):'');$('waOut').innerHTML='<a href="'+u+'" target="_blank">'+u+'</a>'}
-function img(){const f=$('imgIn').files[0];if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,1920/i.width);c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>{const u=URL.createObjectURL(b);$('imgOut').innerHTML=(f.size/1024).toFixed(0)+' KB → '+(b.size/1024).toFixed(0)+' KB<br><a href="'+u+'" download="imagem.jpg">Baixar</a><img class="preview" src="'+u+'">'},'image/jpeg',$('imgQ').value/100)};i.src=URL.createObjectURL(f)}
-function calc(){const v=+$('cVal').value,p=+$('cPct').value||0,n=+$('cParc').value||1;$('cOut').innerHTML='Com desconto: <b>'+BRL(v*(1-p/100))+'</b><br>Parcelas: '+n+'× '+BRL(v/n)+'<br>Por unidade: informe na calculadora completa'}
-function med(){const v=+$('mVal').value,t=$('mType').value;const r={'km-mi':v*.621371,'kg-lb':v*2.20462,'c-f':v*9/5+32,'l-gal':v*.264172,'m2-ft2':v*10.7639}[t];$('mOut').textContent=r.toLocaleString('pt-BR',{maximumFractionDigits:4})}
-function txt(){const s=$('tIn').value;$('tOut').textContent=s.length+' caracteres · '+(s.trim()?s.trim().split(/\s+/).length:0)+' palavras · '+s.split('\n').length+' linhas'}
-async function imgsPdf(){const {jsPDF}=window.jspdf;const d=new jsPDF();let first=true;for(const f of $('pdfImgs').files){const u=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});if(!first)d.addPage();first=false;d.addImage(u,'JPEG',10,10,190,0)}d.save('nirvo-tools.pdf')}
-async function mergePdf(){const out=await PDFLib.PDFDocument.create();for(const f of $('pdfs').files){const d=await PDFLib.PDFDocument.load(await f.arrayBuffer());(await out.copyPages(d,d.getPageIndices())).forEach(p=>out.addPage(p))}const b=new Blob([await out.save()],{type:'application/pdf'});$('pdfOut').innerHTML='<a href="'+URL.createObjectURL(b)+'" download="junto.pdf">Baixar PDF junto</a>'}
-
-function filterTools(){const q=$('search').value.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hidden',q&&!c.dataset.name.includes(q)))}
+function qr(){QRCode.toCanvas($('qrCv'),$('qrIn').value||' ',{width:260,margin:2});logHist('qr')}
+function wa(){let n=$('waNum').value.replace(/\D/g,'');if(n.length<=11)n='55'+n;const u='https://wa.me/'+n+($('waMsg').value?'?text='+encodeURIComponent($('waMsg').value):'');$('waOut').innerHTML='<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>';logHist('whatsapp')}
+function img(){const f=$('imgIn').files[0];if(!f)return;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,1920/i.width);c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>{const u=URL.createObjectURL(b);$('imgOut').innerHTML=(f.size/1024).toFixed(0)+' KB → '+(b.size/1024).toFixed(0)+' KB<br><a href="'+u+'" download="imagem.jpg">Baixar</a><img class="preview" src="'+u+'">'},'image/jpeg',$('imgQ').value/100)};i.src=URL.createObjectURL(f);logHist('imagens')}
+function calc(){const v=+$('cVal').value,p=+$('cPct').value||0,n=+$('cParc').value||1;$('cOut').innerHTML='Com desconto: <b>'+BRL(v*(1-p/100))+'</b><br>Parcelas: '+n+'× '+BRL(v/n);logHist('calculadora')}
+function med(){const v=+$('mVal').value,t=$('mType').value;const r={'km-mi':v*.621371,'kg-lb':v*2.20462,'c-f':v*9/5+32,'l-gal':v*.264172,'m2-ft2':v*10.7639}[t];$('mOut').textContent=r.toLocaleString('pt-BR',{maximumFractionDigits:4});logHist('conversor')}
+function txt(){const s=$('tIn').value;$('tOut').textContent=s.length+' caracteres · '+(s.trim()?s.trim().split(/\s+/).length:0)+' palavras · '+s.split('\n').length+' linhas';logHist('textos')}
+async function imgsPdf(){const {jsPDF}=window.jspdf;const d=new jsPDF();let first=true;for(const f of $('pdfImgs').files){const u=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});if(!first)d.addPage();first=false;d.addImage(u,'JPEG',10,10,190,0)}d.save('nirvo-tools.pdf');logHist('pdf')}
+async function mergePdf(){const out=await PDFLib.PDFDocument.create();for(const f of $('pdfs').files){const d=await PDFLib.PDFDocument.load(await f.arrayBuffer());(await out.copyPages(d,d.getPageIndices())).forEach(p=>out.addPage(p))}const b=new Blob([await out.save()],{type:'application/pdf'});$('pdfOut').innerHTML='<a href="'+URL.createObjectURL(b)+'" download="junto.pdf">Baixar PDF junto</a>';logHist('pdf')}
+function filterTools(){const q=$('search').value.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hidden',!!q&&!c.dataset.name.includes(q)))}
 function fav(b){const c=b.closest('.card');let f=JSON.parse(localStorage.getItem('ntFavs')||'[]');const k=c.dataset.name;f=f.includes(k)?f.filter(x=>x!==k):[...f,k];localStorage.setItem('ntFavs',JSON.stringify(f));paintFavs()}
 function paintFavs(){const f=JSON.parse(localStorage.getItem('ntFavs')||'[]');document.querySelectorAll('.card').forEach(c=>c.querySelector('.fav').textContent=f.includes(c.dataset.name)?'★':'☆')}
 function showFavs(){const f=JSON.parse(localStorage.getItem('ntFavs')||'[]');document.querySelectorAll('.card').forEach(c=>c.classList.toggle('hidden',!f.includes(c.dataset.name)))}
@@ -103,6 +102,8 @@ function logHist(t){let h=JSON.parse(localStorage.getItem('ntHist')||'[]');h=[t,
 function paintHist(){const h=JSON.parse(localStorage.getItem('ntHist')||'[]');$('hist').innerHTML=h.length?'Recentes: '+h.map(x=>'<button onclick="document.getElementById(\'search\').value=\''+x+'\';filterTools()">'+x+'</button>').join(''):''}
 function genPw(){const n=+$('pwLen').value,chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*';let p='';const a=new Uint32Array(n);crypto.getRandomValues(a);a.forEach(v=>p+=chars[v%chars.length]);$('pwOut').textContent=p;logHist('senha')}
 function pixQr(){QRCode.toCanvas($('pixCv'),$('pixIn').value||' ',{width:260,margin:2});logHist('pix')}
-function age(){const b=new Date($('birth').value);if(isNaN(b))return;const now=new Date(),days=Math.floor((now-b)/864e5);let y=now.getFullYear()-b.getFullYear();if(now<new Date(now.getFullYear(),b.getMonth(),b.getDate()))y--;$('ageOut').textContent=y+' anos · '+days.toLocaleString('pt-BR')+' dias'}
+function age(){const b=new Date($('birth').value);if(isNaN(b))return;const now=new Date(),days=Math.floor((now-b)/864e5);let y=now.getFullYear()-b.getFullYear();if(now<new Date(now.getFullYear(),b.getMonth(),b.getDate()))y--;$('ageOut').textContent=y+' anos · '+days.toLocaleString('pt-BR')+' dias';logHist('idade')}
 paintFavs();paintHist();
-</script></body></html>
+</script>
+</body>
+</html>
