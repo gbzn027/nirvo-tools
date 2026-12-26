@@ -11,6 +11,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <style>
+:root{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f6f8;background:radial-gradient(1100px 700px at 85% -10%,#20242c 0,#12151a 45%,#0a0c0f 100%);min-height:100vh}
 .wrap{max-width:1140px;margin:auto;padding:26px 28px 34px}
@@ -58,6 +59,10 @@ button{font:inherit;cursor:pointer}
 label.lab{display:block;font-size:14px;font-weight:600;margin:0 0 8px}
 input,textarea,select{width:100%;padding:14px 16px;border:1px solid #2c313a;border-radius:13px;background:#101318;color:#f4f6f8;font:inherit;margin-bottom:14px}
 input[type=range]{padding:0;accent-color:#c9d2de}
+input[type=file]{color:#c3cad4;cursor:pointer}
+input[type=file]::file-selector-button,input[type=file]::-webkit-file-upload-button{font:inherit;font-weight:700;font-size:13.5px;color:#101318;background:linear-gradient(180deg,#fff,#dfe6ef);border:0;border-radius:9px;padding:9px 16px;margin-right:14px;cursor:pointer;transition:transform .18s,box-shadow .25s}
+input[type=file]::file-selector-button:hover,input[type=file]::-webkit-file-upload-button:hover{box-shadow:0 8px 22px rgba(220,230,245,.18)}
+input[type=file]::file-selector-button:active,input[type=file]::-webkit-file-upload-button:active{transform:scale(.97)}
 .drop{border:1.5px dashed #343b47;border-radius:18px;padding:24px;margin-bottom:22px}
 .drop b{display:block;margin-bottom:4px}.drop span{color:#98a1ae;font-size:13.5px;display:block;margin-bottom:16px}
 .drop input{margin:0;background:#0d1014}
