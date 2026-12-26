@@ -66,7 +66,15 @@ input[type=range]{padding:0;accent-color:#c9d2de}
 .note{color:#98a1ae;font-size:13.5px;margin-right:16px}
 .out{margin-top:14px;font-size:14.5px;word-break:break-word;color:#dbe1e9}
 .out a{color:#fff;font-weight:700}
-canvas.qr,img.preview{max-width:260px;width:100%;border-radius:14px;margin-top:14px;background:#fff;display:block}
+img.preview{max-width:260px;width:100%;border-radius:14px;margin-top:14px;background:#fff;display:block}
+[hidden]{display:none!important}
+.qrbox{max-width:280px;margin:18px auto 0}
+.qr-placeholder{aspect-ratio:1;border:1.5px dashed #343b47;border-radius:18px;background:rgba(255,255,255,.02);display:grid;place-items:center;text-align:center;padding:24px;color:#8b94a3;font-size:14px;line-height:1.5}
+.qr-placeholder svg{width:34px;height:34px;fill:none;stroke:#6b7686;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin:0 auto 10px;display:block}
+.qrbox canvas.qr{display:none;width:min(260px,100%);height:auto;aspect-ratio:1;margin:0 auto;border-radius:14px;background:#fff}
+.qrbox.ready .qr-placeholder{display:none}
+.qrbox.ready canvas.qr{display:block;animation:pop .35s cubic-bezier(.2,.8,.2,1) both}
+.qr-actions{text-align:center}
 .privacy{margin-top:22px;display:flex;gap:16px;align-items:center;background:rgba(255,255,255,.025);border:1px solid #262b34;border-radius:20px;padding:22px 24px}
 .privacy b{display:block;margin-bottom:3px}
 .privacy span{color:#9aa3af;font-size:14.5px}
@@ -140,7 +148,8 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6b7686;box-sh
   <div class="pane" id="pane-qr">
     <label class="lab">Texto ou endereço</label><input id="qrIn" placeholder="https://...">
     <button class="btn" onclick="qr()">Gerar QR Code</button>
-    <canvas class="qr" id="qrCv"></canvas><div class="out"><button class="btn" onclick="dl('qrCv','qrcode.png')">Baixar PNG</button></div>
+    <div class="qrbox" id="qrBox"><div class="qr-placeholder"><div><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>Seu QR Code aparece aqui</div></div><canvas class="qr" id="qrCv" width="260" height="260"></canvas></div>
+    <div class="out qr-actions"><button class="btn" id="qrDl" hidden onclick="dl('qrCv','qrcode.png')">Baixar PNG</button></div>
   </div>
 
   <div class="pane" id="pane-whatsapp">
@@ -197,7 +206,8 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6b7686;box-sh
   <div class="pane" id="pane-pix">
     <label class="lab">Pix copia e cola</label><input id="pixIn" placeholder="Cole o código Pix">
     <button class="btn" onclick="pixQr()">Gerar QR Pix</button>
-    <canvas class="qr" id="pixCv"></canvas><div class="out"><button class="btn" onclick="dl('pixCv','pix.png')">Baixar PNG</button></div>
+    <div class="qrbox" id="pixBox"><div class="qr-placeholder"><div><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>Seu QR Pix aparece aqui</div></div><canvas class="qr" id="pixCv" width="260" height="260"></canvas></div>
+    <div class="out qr-actions"><button class="btn" id="pixDl" hidden onclick="dl('pixCv','pix.png')">Baixar PNG</button></div>
   </div>
 
   <div class="pane" id="pane-idade">
@@ -254,7 +264,8 @@ let deferredPrompt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 function installApp(){if(deferredPrompt)deferredPrompt.prompt();else alert('No menu do navegador, toque em “Adicionar à tela inicial”.')}
 function dl(id,n){const a=document.createElement('a');a.href=$(id).toDataURL();a.download=n;a.click()}
-function qr(){QRCode.toCanvas($('qrCv'),$('qrIn').value||' ',{width:260,margin:2})}
+function makeQr(input,canvas,box,dlBtn){const v=$(input).value.trim();if(!v){$(input).focus();return}QRCode.toCanvas($(canvas),v,{width:260,margin:2},err=>{if(err)return;$(box).classList.add('ready');$(dlBtn).hidden=false})}
+function qr(){makeQr('qrIn','qrCv','qrBox','qrDl')}
 function wa(){let n=$('waNum').value.replace(/\D/g,'');if(n.length<=11)n='55'+n;const u='https://wa.me/'+n+($('waMsg').value?'?text='+encodeURIComponent($('waMsg').value):'');$('waOut').innerHTML='<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>'}
 function img(){const f=$('imgIn').files[0];if(!f)return;const i=new Image();i.onload=()=>{const max=+$('imgDim').value,s=Math.min(1,max/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const fmt=$('imgFmt').value,ext=fmt.split('/')[1].replace('jpeg','jpg');c.toBlob(b=>{const u=URL.createObjectURL(b);$('imgOut').innerHTML=(f.size/1024).toFixed(0)+' KB → '+(b.size/1024).toFixed(0)+' KB<br><a href="'+u+'" download="imagem.'+ext+'">Baixar imagem</a><img class="preview" src="'+u+'">'},fmt,$('imgQ').value/100)};i.src=URL.createObjectURL(f)}
 function calc(){const v=+$('cVal').value,p=+$('cPct').value||0,n=+$('cParc').value||1;$('cOut').innerHTML='Com desconto: <b>'+BRL(v*(1-p/100))+'</b><br>Parcelas: '+n+'× '+BRL(v/n)}
@@ -263,7 +274,7 @@ function txt(){const s=$('tIn').value;$('tOut').textContent=s.length+' caractere
 async function imgsPdf(){const {jsPDF}=window.jspdf;const d=new jsPDF();let first=true;for(const f of $('pdfImgs').files){const u=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});if(!first)d.addPage();first=false;d.addImage(u,'JPEG',10,10,190,0)}d.save('nirvo-tools.pdf')}
 async function mergePdf(){const out=await PDFLib.PDFDocument.create();for(const f of $('pdfs').files){const d=await PDFLib.PDFDocument.load(await f.arrayBuffer());(await out.copyPages(d,d.getPageIndices())).forEach(pg=>out.addPage(pg))}const b=new Blob([await out.save()],{type:'application/pdf'});$('pdfOut').innerHTML='<a href="'+URL.createObjectURL(b)+'" download="junto.pdf">Baixar PDF junto</a>'}
 function genPw(){const n=+$('pwLen').value,chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%*';let p='';const a=new Uint32Array(n);crypto.getRandomValues(a);a.forEach(v=>p+=chars[v%chars.length]);$('pwOut').textContent=p}
-function pixQr(){QRCode.toCanvas($('pixCv'),$('pixIn').value||' ',{width:260,margin:2})}
+function pixQr(){makeQr('pixIn','pixCv','pixBox','pixDl')}
 function age(){const b=new Date($('birth').value+'T12:00');if(isNaN(b))return;const now=new Date(),days=Math.floor((now-b)/864e5);let y=now.getFullYear()-b.getFullYear();if(now<new Date(now.getFullYear(),b.getMonth(),b.getDate()))y--;$('ageOut').textContent=y+' anos · '+days.toLocaleString('pt-BR')+' dias'}
 </script>
 </body>
