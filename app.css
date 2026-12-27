@@ -1,0 +1,109 @@
+/* Nirvo Tools — camada de app (celular + PC). Identidade dark/chrome atual mantida. */
+
+/* ---------- estrutura ---------- */
+.app-shell{display:flex;flex-direction:column}
+.app-side,.app-main{min-width:0}
+.searchbox{position:relative;margin:22px 0 12px}
+.searchbox svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:19px;height:19px;fill:none;stroke:#8b94a3;stroke-width:2;stroke-linecap:round;pointer-events:none}
+.searchbox input{margin:0;padding:15px 44px 15px 44px;border-radius:16px;font-size:16px;background:rgba(255,255,255,.04)}
+.searchbox kbd{position:absolute;right:13px;top:50%;transform:translateY(-50%);border:1px solid #343b47;border-bottom-width:2px;border-radius:6px;padding:1px 7px;font-size:12px;color:#8b94a3;font-family:inherit}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chip{border:1px solid #2c313a;background:rgba(255,255,255,.03);color:#c3cad4;border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:600;transition:all .2s}
+.chip:hover{border-color:#4a5261;color:#fff}
+.chip.on{background:#eef2f7;color:#101318;border-color:#eef2f7}
+.empty{display:none;text-align:center;color:#8b94a3;padding:26px 14px;font-size:14.5px;line-height:1.6}
+.empty.show{display:block}
+.tool{position:relative}
+.tool .fav{position:absolute;top:10px;right:10px;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:#5b6575;font-size:17px;line-height:1;transition:all .2s}
+.tool .fav:hover{color:#fff;background:rgba(255,255,255,.07)}
+.tool .fav.on{color:#ffd66b}
+.tool .key{position:absolute;bottom:12px;right:14px;font-size:11px;color:#5b6575;border:1px solid #2c313a;border-radius:5px;padding:0 5px;display:none}
+.tool.hide{display:none}
+.history{margin-top:18px;background:rgba(255,255,255,.025);border:1px solid #262b34;border-radius:20px;padding:18px 20px}
+.history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.history-head b{font-size:14px;letter-spacing:.04em}
+.history-head button{background:none;border:0;color:#8b94a3;font-size:12.5px;padding:6px}
+.history-head button:hover{color:#fff}
+.history-item{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid #22262f;color:#dbe1e9;padding:11px 2px;font-size:14px}
+.history-item span{color:#8b94a3;font-size:12.5px}
+.history-item:hover{color:#fff}
+.history .none{color:#8b94a3;font-size:13.5px;padding:6px 0 2px}
+.backbar{display:none;align-items:center;gap:12px;margin:18px 0 4px}
+.backbtn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid #2c313a;color:#f4f6f8;border-radius:13px;padding:12px 18px;font-weight:700;font-size:15px;min-height:48px}
+.backbtn:active{transform:scale(.97)}
+.offline-tag{display:none;border:1px solid #4a4232;color:#ffd66b;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600}
+body.is-offline .offline-tag{display:inline-block}
+.drop.dragover{border-color:#eef2f7;background:rgba(255,255,255,.06);box-shadow:0 0 0 3px rgba(220,230,245,.15)}
+
+/* navegação inferior (celular) */
+.bottomnav{display:none}
+.install-modal{position:fixed;inset:0;background:rgba(5,7,10,.72);backdrop-filter:blur(6px);z-index:60;display:none;place-items:end center;padding:16px}
+.install-modal.show{display:grid}
+.install-card{background:#151920;border:1px solid #2c313a;border-radius:24px;padding:26px;max-width:440px;width:100%;animation:pop .35s cubic-bezier(.2,.8,.2,1) both}
+.install-card h3{margin:0 0 8px;font-size:19px}
+.install-card p{color:#aeb6c2;font-size:14.5px;line-height:1.6;margin:0 0 14px}
+.install-card ol{color:#dbe1e9;font-size:14.5px;line-height:1.9;margin:0 0 18px;padding-left:20px}
+.install-card .row{display:flex;gap:10px}
+.btn.ghost{background:rgba(255,255,255,.06);color:#f4f6f8;border:1px solid #343b47}
+
+/* ---------- celular: cara de app ---------- */
+@media(max-width:760px){
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .wrap{padding:16px 16px 20px}
+  .eyebrow{margin:22px 0 10px}
+  h1{font-size:42px}
+  .sub{font-size:16px}
+  .badges{margin:16px 0 4px}
+  .pwa{margin-top:16px;padding:18px}
+  .section-head{margin:24px 0 12px}
+  .grid{gap:8px}
+  .tool{padding:18px 14px;min-height:118px;border:1px solid #23272f;background:rgba(255,255,255,.025)}
+  .tool b{font-size:15px}
+  .panel{margin-top:14px}
+  input,textarea,select{font-size:16px} /* sem zoom ao focar no iPhone */
+  .btn{min-height:50px}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(13,16,20,.92);backdrop-filter:blur(14px);border-top:1px solid #262b34;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  .bottomnav button{flex:1;background:none;border:0;color:#8b94a3;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;padding:7px 0 4px;border-radius:13px;min-height:54px}
+  .bottomnav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .bottomnav button.on{color:#fff;background:rgba(255,255,255,.06)}
+  /* vista de ferramenta: tela própria com voltar */
+  body[data-view="tool"] .home-only{display:none!important}
+  body[data-view="tool"] .backbar{display:flex}
+  body[data-view="home"] .app-main{display:none}
+  body[data-view="tool"] .app-side{display:none}
+  body[data-view="tool"] .app-main{display:block}
+}
+
+/* ---------- PC: sidebar + área de trabalho ---------- */
+@media(min-width:1024px){
+  .wrap{max-width:1380px;padding:24px 30px 30px}
+  .app-shell{display:grid;grid-template-columns:330px minmax(0,1fr);gap:28px;align-items:start}
+  .app-side{position:sticky;top:22px;max-height:calc(100vh - 44px);overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:#343b47 transparent}
+  .app-side::-webkit-scrollbar{width:5px}
+  .app-side::-webkit-scrollbar-thumb{background:#343b47;border-radius:4px}
+  .eyebrow{margin:24px 0 12px}
+  h1{font-size:46px}
+  .sub{font-size:16px}
+  .badges{margin:18px 0 0}
+  .pwa{margin-top:20px;padding:18px;flex-direction:column;align-items:stretch}
+  .pwa .btn{width:100%}
+  .section-head{margin:24px 0 12px}
+  .grid{grid-template-columns:1fr;gap:4px}
+  .gridcard{padding:8px}
+  .tool{display:flex;align-items:center;gap:12px;padding:13px 64px 13px 14px;border-radius:14px;min-width:0;overflow:hidden}
+  .tool .key{right:12px;bottom:auto;top:50%;transform:translateY(-50%)}
+  .tool svg{margin:0;flex:0 0 22px}
+  .tool b{margin:0;font-size:14.5px;flex:0 0 auto}
+  .tool span.desc{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .section-head h2{font-size:19px;white-space:nowrap}
+  .tool .key{display:block}
+  .tool .fav{top:50%;transform:translateY(-50%);right:34px}
+  .panel{margin-top:0;padding:34px;min-height:520px}
+  .panel-head h3{font-size:24px}
+  .qrbox{max-width:320px}
+  .drop{padding:34px}
+  .privacy{margin-top:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  .install-card{animation:none}
+}

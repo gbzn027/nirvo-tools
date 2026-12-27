@@ -6,10 +6,16 @@
 <title>Nirvo Tools — tudo mais simples</title>
 <meta name="description" content="O essencial em um só lugar. Gratuito, sem conta, sem complicação.">
 <meta name="theme-color" content="#0b0d10">
-<link rel="manifest" href='data:application/manifest+json,{"name":"Nirvo Tools","short_name":"Nirvo Tools","start_url":".","display":"standalone","background_color":"%230b0d10","theme_color":"%230b0d10"}'>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nirvo Tools">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script type="module">import QRCode from './lib/qrcode.esm.js';window.QRCode=QRCode;</script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/pdf-lib.min.js"></script>
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
@@ -142,6 +148,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#6b7686;box-sh
 @media(max-width:760px){.wrap{padding:20px 16px 28px}.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.pwa{align-items:flex-start}.panel{padding:22px 18px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}h1{color:#f4f6f8}h1 .dim{color:#a9b2bf}}
 </style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
 <div class="wrap">
@@ -375,5 +382,6 @@ async function copyPw(){try{await navigator.clipboard.writeText($('pwOut').textC
 function pixQr(){const v=$('pixIn').value.trim();if(v&&!/^000201/.test(v)){$('pixStatus').className='status error';$('pixStatus').textContent='Isso não parece um Pix copia e cola (começa com 000201). Confira o código.';return}makeQr('pixIn','pixCv','pixBox','pixDl','pixStatus')}
 function age(){const v=$('birth').value,b=new Date(v+'T12:00'),now=new Date();if(!v||isNaN(b)){$('ageOut').textContent='Escolha a data de nascimento.';return}if(b>now){$('ageOut').textContent='Essa data ainda não chegou.';return}const days=Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(b.getFullYear(),b.getMonth(),b.getDate()))/864e5);let y=now.getFullYear()-b.getFullYear();const anniv=new Date(now.getFullYear(),b.getMonth(),b.getDate());if(now<anniv)y--;let next=new Date(now.getFullYear(),b.getMonth(),b.getDate());if(next<new Date(now.getFullYear(),now.getMonth(),now.getDate()))next=new Date(now.getFullYear()+1,b.getMonth(),b.getDate());const falta=Math.round((next-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);$('ageOut').textContent=y+' anos · '+days.toLocaleString('pt-BR')+' dias vividos · '+(falta===0?'aniversário hoje 🎉':'faltam '+falta+' dias pro aniversário')}
 </script>
+<script src="app.js"></script>
 </body>
 </html>
